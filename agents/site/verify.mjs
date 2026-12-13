@@ -1394,7 +1394,7 @@ else ok("no em-dashes in rendered copy (U+2014 and its five lookalikes, literal 
 //     has none, the arm reads the comment-stripped body as before and says so in a note. It never
 //     fails. The string values of src/content/*.json are copy as they stand, parser or none.
 //   THE LISTS, each CLOSED. English: `-est` morphology plus four irregulars, minus a stop-list of
-//     the eight non-superlatives measured in the two English corpora and four copy words measured
+//     the eight non-superlatives measured in the two English corpora and five copy words measured
 //     after them (below). Dutch: the superlative forms
 //     measured in the two Dutch corpora, `aller...ste`, and the analytic `meest <adjective>`, while
 //     ordinals, adjectival `-ste` and the quantifier `meeste` stay out (morphology was measured 60
@@ -1426,9 +1426,16 @@ else ok("no em-dashes in rendered copy (U+2014 and its five lookalikes, literal 
 // `onRequest` 1 each, which ruling Q-A of #27's merge keeps as REVIEW noise. The four copy words
 // after the eight are site seed #27's F4 (`guest`, `forest`, `harvest`) and #31's flag 2
 // (`suggest`), each an English word ending `-est` that is no superlative; with them the same corpora
-// read 16 matches, 9 of them the same superlative forms.
+// read 16 matches, 9 of them the same superlative forms. The fifth is `ingest` (site seed #32's Q4),
+// a verb in `aismith-site`'s `src/content/hub/reveal-block-texts.en.json` that the JSON read at any
+// depth surfaced. RE-TAKEN 2026-12-13 over the same two corpora, the seed at `e8b9be4c` and
+// `aismith-site` at `74d8984b`: with the list emptied the morphology finds 71 (the seed 11,
+// `aismith-site` 60); with the eight it reads 18 and with the twelve 16, as before; with these
+// thirteen it reads 15, 9 of them the same superlative forms and none a marketing superlative. The
+// other 6 are `getest` 2 and `leest` 3, the Dutch of `aismith-site`'s `*.nl.json` read by the
+// English morphology, and `onRequest` 1.
 const VOICE_STOP_EN = ["request", "interest", "honest", "test", "digest", "rest", "manifest", "attest",
-  "guest", "forest", "harvest", "suggest"];
+  "guest", "forest", "harvest", "suggest", "ingest"];
 const VOICE_ARMS = {
   en: { re: /(?<!\bas\s)(?<!\p{L})(?:\p{L}+est|best|most|least|worst)(?!\p{L})(?!\s+(?:practices?|effort|of\s+our\s+knowledge))/giu,
         keep: (w) => !VOICE_STOP_EN.includes(w.toLowerCase()) },

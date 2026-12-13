@@ -114,6 +114,15 @@
 // eight PLANTs, the corpus line's src/content/**/*.json, the no-JSON mutant's anchor and its two
 // NEGATIVE CONTROLs), and all 16 FAIL against that verify.mjs.
 //
+// EXTENDED 2026-12-13 (brief aw-backlog-site-seed-stop-list-ingest, site seed #32's Q4) by C22: ingest
+// joins the English stop-list. Two GREEN CONTROLs (the sentence aismith-site carries it in, in a page and
+// in a JSON file below src/content), a PLANT beside it that still fires, and two NEGATIVE CONTROLs, the
+// stop-list emptied, under which it fires. Run against the verify.mjs of main before that run, 4 of C22's
+// 6 assertions FAIL; the 2 that hold are the NEGATIVE CONTROLs, main never having silenced it.
+// STOP_EN_DECL, the anchor of every stop-list mutant, is restated for the list, so 14 assertions of C18
+// and C21 (the two stop-list mutants' anchors, C18's eight PLANTs and C21's four NEGATIVE CONTROLs) FAIL
+// against that verify.mjs too.
+//
 // PORTED FROM the closed Factory PR #1017 (branch chat/2026-09-18-site-verify) and ADAPTED, not
 // copied: that harness was written against the Factory working copy of verify.mjs, which is a
 // generation behind this one. Where the seed's copy makes a different finding in the same branch,
@@ -1208,7 +1217,7 @@ const cands = (out, file, arm) => {
 };
 const VOICE_FILE = "src/content/voice.tsx";
 // the stop-list's declaration as verify.mjs writes it, the anchor of every stop-list mutant
-const STOP_EN_DECL = 'const VOICE_STOP_EN = ["request", "interest", "honest", "test", "digest", "rest", "manifest", "attest",\n  "guest", "forest", "harvest", "suggest"];';
+const STOP_EN_DECL = 'const VOICE_STOP_EN = ["request", "interest", "honest", "test", "digest", "rest", "manifest", "attest",\n  "guest", "forest", "harvest", "suggest", "ingest"];';
 const VERIFY_SRC = readFileSync(VERIFY, "utf8");
 const mutant = (name, from, to) => {
   const path = join(ROOT, `verify.mutant-${name}.mjs`);
@@ -1620,6 +1629,30 @@ const NL_ON_EN = page("Beste klant, de mooiste avond van het jaar.");
   const mout = run(voiceFx("nl-on-en-mutant", NL_ON_EN), { verify: m.path });
   expect("[3] NEGATIVE CONTROL: with the nl list not run on an en site, its Dutch superlatives read PASS", passes(mout, "no superlative candidates"), candLine(mout));
 }
+// ---- C22. brief aw-backlog-site-seed-stop-list-ingest (site seed #32's Q4): ingest joins the stop-list ----
+// The sentence aismith-site carries it in (src/content/hub/reveal-block-texts.en.json:87 at 74d8984b),
+// in a page and in a JSON file below src/content. A GREEN CONTROL reads it silent; a PLANT beside it
+// still fires; the NEGATIVE CONTROL is verify.mjs with the stop-list emptied, under which it fires.
+const INGEST_COPY = "Register and ingest documents, issue permitted file access and coordinate generation.";
+const INGEST_FILE = "src/content/hub/texts.en.json";
+{
+  const out = run(voiceFx("en-ingest", page(INGEST_COPY)));
+  expect("[3] GREEN CONTROL: a sentence holding ingest is silent under the en arm", passes(out, "no superlative candidates"), candLine(out));
+  const js = run(jsonFx("en-ingest", json({ body: INGEST_COPY }), { file: INGEST_FILE }));
+  expect("[3] GREEN CONTROL: the same sentence in an en site's JSON below src/content is silent under the en arm",
+    passes(js, "no superlative candidates"), candLine(js));
+  // PLANT: an unlisted -est word beside it still fires, so the list silences one word more and no other
+  const plant = run(voiceFx("en-ingest-plant", page("We ingest the newest documents.")));
+  expect("[3] PLANT: beside ingest, the unlisted newest still fires the en arm", cands(plant, VOICE_FILE, "en") === "newest", candLine(plant));
+  // NEGATIVE CONTROL: with the stop-list emptied, ingest fires, in the page and in the JSON
+  const m = mutant("stoplist-ingest", STOP_EN_DECL, "const VOICE_STOP_EN = [];");
+  expect("the ingest stop-list mutant finds its anchor once", m.anchored);
+  const mout = run(voiceFx("en-ingest-mutant", page(INGEST_COPY)), { verify: m.path });
+  expect('[3] NEGATIVE CONTROL: with the stop-list emptied, "ingest" fires the en arm', cands(mout, VOICE_FILE, "en") === "ingest", candLine(mout));
+  const mjs = run(jsonFx("en-ingest-mutant", json({ body: INGEST_COPY }), { file: INGEST_FILE }), { verify: m.path });
+  expect('[3] NEGATIVE CONTROL: with the stop-list emptied, "ingest" in the JSON fires the en arm under that file',
+    cands(mjs, INGEST_FILE, "en") === "ingest", candLine(mjs));
+}
 if (voiceNotRun.length) console.log(`  NOT RUN (typescript is not installed here; npm ci installs it): ${voiceNotRun.join(" | ")}`);
 
 rmSync(ROOT, { recursive: true, force: true });
@@ -1642,6 +1675,7 @@ console.log("U+2E3A, U+2E3B, U+FE31 and U+FE58 literal and as entities).");
 console.log("And brief siteseed-voice-json (C20 [3] reads the string values of src/content/*.json in both halves, Factory backlog row 1897).");
 console.log("And brief site-seed-voice-and-readme (C21 [3] reads JSON at any depth under src/content N107, the Dutch hype words'");
 console.log("-e forms N076, four English -est copy words on the stop-list N077, the nl list on an en site N078).");
+console.log("And brief aw-backlog-site-seed-stop-list-ingest (C22 ingest on the English stop-list, site seed #32's Q4).");
 console.log("The sections that predate them are NOT covered.");
 if (fail) { console.log("SELF-TEST FAIL"); process.exitCode = 1; }
 else console.log("SELF-TEST PASS");
