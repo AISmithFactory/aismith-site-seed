@@ -332,6 +332,17 @@ Its planted negatives, green controls, scope guard and negative controls are in 
   `aismith-site`. The English morphology still does not run on an `nl` site, and the arm note names
   the list it added: `plus the nl list and the hype list`.
 
+### What `[3]` gained on 2026-12-13 (brief aw-backlog-site-seed-stop-list-ingest)
+
+Its green controls, plant and negative controls are in `verify.selftest.mjs` (C22).
+
+- **`ingest` joins the English stop-list (site seed #32's Q4).** Once `[3]` read JSON at any depth,
+  `aismith-site`'s `src/content/hub/reveal-block-texts.en.json` surfaced `ingest`, a verb ending
+  `-est` that is no superlative. It is now silent beside the twelve. The arm's denominator, re-taken
+  in `verify.mjs` over the seed (`e8b9be4c`) and `aismith-site` (`74d8984b`), reads 18 matches with
+  the eight-word list and 16 with the twelve, as before, and 15 with the thirteen, 9 of them
+  superlative forms and none a marketing superlative.
+
 ## Release history
 
 Newest first, each entry headed by the pull request that merged it. **A site pins the seed by sha**:
@@ -339,6 +350,16 @@ the full 40-character sha of a merge commit on `main`, in its `SEED_REF` and its
 ` ```seed ` block. The seed has no version number, no tag and no `.seed-version`, and nothing is
 stamped at merge (ruled 2026-11-17, Factory backlog N106, option (a)). The six entries merged before
 that ruling also name their merge commit; `git log --oneline --grep '(#<n>)' main` gives any entry's.
+
+### #34 (2026-12-13, brief aw-backlog-site-seed-stop-list-ingest: `ingest` joins `[3]`'s English stop-list)
+
+No spine file, no embed and no site-contract file moves; each site takes the checker at its next pin
+move. Measured on this run, each tree's `src/` read alone: `aismith-site` (`74d8984b`) reads `en` 10
+where it read 11, `ingest` leaving its REVIEW line and `least`, `onRequest`, `closest`, `leest` and
+`getest` staying in it; the seed reads `en` 5 as before.
+
+- **Factory backlog row *The site seed's English stop-list does not hold ingest* (site seed #32's
+  Q4)**, `[3]` as above (C22).
 
 ### #33 (2026-12-13, brief aw-backlog-site-seed-readme-lovable: the README's *Before you start* re-taken from its block)
 
