@@ -1433,7 +1433,13 @@ else ok("no em-dashes in rendered copy (U+2014 and its five lookalikes, literal 
 // `aismith-site` 60); with the eight it reads 18 and with the twelve 16, as before; with these
 // thirteen it reads 15, 9 of them the same superlative forms and none a marketing superlative. The
 // other 6 are `getest` 2 and `leest` 3, the Dutch of `aismith-site`'s `*.nl.json` read by the
-// English morphology, and `onRequest` 1.
+// English morphology, and `onRequest` 1. RE-TAKEN AGAIN the same day over the same two trees (the seed
+// at `e5178be1`, `ingest` already in the list, and `aismith-site` at `74d8984b`) once a JSON file named
+// *.<lang>.json runs that language's arm (site seed #32's Q5, below): with the list emptied the
+// morphology finds 65 (the seed 11, `aismith-site` 54, its two `*.nl.json` no longer giving it `leest`
+// 3, `getest` 2 and the Dutch `test` 1); with the eight it reads 13, with the twelve 11, and with these
+// thirteen 10, 9 of them the same superlative forms and none a marketing superlative, the other 1
+// `onRequest`.
 const VOICE_STOP_EN = ["request", "interest", "honest", "test", "digest", "rest", "manifest", "attest",
   "guest", "forest", "harvest", "suggest", "ingest"];
 const VOICE_ARMS = {
@@ -1498,9 +1504,21 @@ function voiceCopy(ts, file, text) {
 }
 // The lists an arm also runs beside its own (N078): an `en` site runs the Dutch list too.
 const VOICE_ALSO = { en: ["nl"] };
-const voiceRun = [...new Set([...voiceArms, ...voiceArms.flatMap((a) => VOICE_ALSO[a] ?? []), "hype"])];
+const voiceRunOf = (arms) => [...new Set([...arms, ...arms.flatMap((a) => VOICE_ALSO[a] ?? []), "hype"])];
+const voiceRun = voiceRunOf(voiceArms);
+// A JSON FILE NAMED *.<lang>.json IS READ UNDER THAT LANGUAGE'S ARM (Factory backlog row *The site
+// seed's [3] reads a JSON file named *.nl.json with the English arm*, site seed #32's Q5; ruled by seat
+// `controller-2026-11-17` at its 21:30:58Z line). The site's arm read every file, so on an `en` site the
+// English morphology ran over `aismith-site`'s two `*.nl.json` and surfaced their Dutch `leest` 3 and
+// `getest` 2 as English candidates. Where a JSON file's name ends `.<lang>.json` and <lang>'s primary
+// subtag, case-folded, names an arm (`en` or `nl`, `en-GB` read as `en`, as the site's lang is), that
+// file runs what a site of that language runs: `.nl.json` the Dutch list and the hype list, never the
+// English morphology; `.en.json` the en arm, the Dutch list beside it and the hype list. Every other
+// JSON file, and every *.tsx and *.ts file, runs the site's arm as before; a <lang> that names no arm
+// (`.de.json`) is one of those, the row ruling no arm for it. The em-dash half reads no arm.
+const voiceJsonLang = (f) => { const m = basename(f).match(/.\.([a-z]{2,3})(?:-[a-z0-9]{1,8})*\.json$/i); const l = m && m[1].toLowerCase(); return l && Object.hasOwn(VOICE_ARMS, l) ? l : null; };
 const voiceCount = Object.fromEntries(voiceRun.map((a) => [a, 0]));
-const voiceHits = [], voiceParseErrors = [];
+const voiceHits = [], voiceParseErrors = [], voiceByName = [];
 let voiceStrings = 0;
 for (const f of [...copyFiles, ...copyJson]) {
   const src = read(f) || "";
@@ -1511,11 +1529,13 @@ for (const f of [...copyFiles, ...copyJson]) {
     texts = strings; voiceStrings += strings.length;
     if (errors) voiceParseErrors.push(`${relative(ROOT, f)} (${errors})`);
   } else texts = [stripComments(src)];
-  for (const arm of voiceRun) {
+  const fileLang = jsonCopy.has(f) ? voiceJsonLang(f) : null;
+  if (fileLang) voiceByName.push(`${relative(ROOT, f)} (${fileLang})`);
+  for (const arm of fileLang ? voiceRunOf([fileLang]) : voiceRun) {
     const re = arm === "hype" ? VOICE_HYPE : VOICE_ARMS[arm].re;
     const hits = texts.flatMap((t) => [...t.matchAll(re)].map((m) => m[0].replace(/\s+/g, " ")))
       .filter(arm === "hype" ? () => true : VOICE_ARMS[arm].keep);
-    voiceCount[arm] += hits.length;
+    voiceCount[arm] = (voiceCount[arm] ?? 0) + hits.length;
     if (hits.length) voiceHits.push(`${relative(ROOT, f)} [${arm}]: ${[...new Set(hits)].join(", ")}`);
   }
 }
@@ -1528,7 +1548,9 @@ note(`voice arm=${voiceArms[0] ?? "none"}${voiceLang ? ` from <html lang="${voic
   `corpus: src/content, src/routes and src/components/spine, *.tsx and *.ts, ${copyFiles.length} file(s): ` +
   `${voiceRoots.map(([name, dir]) => `${name} ${copyFiles.filter((f) => f.startsWith(dir + sep)).length}`).join(", ")}, ` +
   `and the string values of src/content/**/*.json, ${copyJson.length} file(s), ${jsonStrings} string(s); ` +
-  `matches: ${voiceRun.map((a) => `${a} ${voiceCount[a]}`).join(", ")}`);
+  `matches: ${Object.entries(voiceCount).map(([a, n]) => `${a} ${n}`).join(", ")}`);
+if (voiceByName.length) note(`voice arm by file name: ${voiceByName.length} JSON file(s) named *.<lang>.json read under that ` +
+  `language's arm: ${voiceByName.join(", ")}`);
 if (jsonUnparsed.length) note(`voice corpus: ${jsonUnparsed.join(", ")} did not parse as JSON, so both halves read its ` +
   `comment-stripped text, keys included`);
 if (!voiceTs) note(`voice extractor FALLBACK: ${voiceTsWhy}, so the arms read each file's comment-stripped source, code ` +

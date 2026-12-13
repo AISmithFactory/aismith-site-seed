@@ -343,6 +343,29 @@ Its green controls, plant and negative controls are in `verify.selftest.mjs` (C2
   the eight-word list and 16 with the twelve, as before, and 15 with the thirteen, 9 of them
   superlative forms and none a marketing superlative.
 
+### What `[3]` gained on 2026-12-13 (brief aw-backlog-site-seed-nl-json-arm)
+
+Its green controls, plants, scope guard, regression guard and negative control are in
+`verify.selftest.mjs` (C23).
+
+- **A JSON file named `*.<lang>.json` is read under that language's arm (site seed #32's Q5).** The
+  superlative half ran the site's arm over every file, so on an `en` site the English morphology read
+  `aismith-site`'s two `*.nl.json` and surfaced their Dutch `leest` 3 and `getest` 2 as candidates.
+  Where a JSON file under `src/content` is named `*.<lang>.json` and `<lang>`'s primary subtag names
+  an arm (`en` or `nl`, so `.nl-BE.json` reads as `nl`), that file runs what a site of that language
+  runs: a `.nl.json` the Dutch list and the hype list and never the English morphology, a `.en.json`
+  the `en` arm, the Dutch list beside it and the hype list. Every other file runs the site's arm as
+  before, and so does a JSON file whose `<lang>` names no arm (`.de.json`). The em-dash half is
+  unchanged.
+- **A note names each such file and its arm**: `voice arm by file name: <n> JSON file(s) named
+  *.<lang>.json read under that language's arm: <path> (<lang>), ...`. The arm note's match counts
+  add any arm a file ran that the site does not (an `nl` site with a `.en.json` reads `matches: nl
+  <a>, hype <b>, en <c>`).
+- **The arm's denominator, re-taken** in `verify.mjs` over the seed (`e5178be1`) and `aismith-site`
+  (`74d8984b`): with the stop-list emptied the morphology finds 65 where it found 71, the two
+  `*.nl.json` no longer giving it `leest` 3, `getest` 2 and the Dutch `test` 1; with the thirteen it
+  reads 10, 9 of them superlative forms and none a marketing superlative, the other 1 `onRequest`.
+
 ## Release history
 
 Newest first, each entry headed by the pull request that merged it. **A site pins the seed by sha**:
@@ -350,6 +373,18 @@ the full 40-character sha of a merge commit on `main`, in its `SEED_REF` and its
 ` ```seed ` block. The seed has no version number, no tag and no `.seed-version`, and nothing is
 stamped at merge (ruled 2026-11-17, Factory backlog N106, option (a)). The six entries merged before
 that ruling also name their merge commit; `git log --oneline --grep '(#<n>)' main` gives any entry's.
+
+### #35 (2026-12-13, brief aw-backlog-site-seed-nl-json-arm: a JSON file named `*.<lang>.json` is read under that language's arm)
+
+No spine file, no embed and no site-contract file moves; each site takes the checker at its next pin
+move. Measured on this run, each tree's `src/` read alone: `aismith-site` (`74d8984b`) reads `en` 5
+where it read 10, `leest` 3 and `getest` 2 leaving its REVIEW line and `least`, `onRequest` and
+`closest` staying in it, `nl` 0 and `hype` 0 as before, and a new note names its four `*.<lang>.json`
+files and their arms; the seed (`e5178be1`) reads `en` 5 as before and prints no such note, holding no
+JSON. Every line that moves is REVIEW or a note, so no site goes red on `[3]` when it takes this release.
+
+- **Factory backlog row *The site seed's [3] reads a JSON file named *.nl.json with the English arm*
+  (site seed #32's Q5)**, `[3]` as above (C23).
 
 ### #34 (2026-12-13, brief aw-backlog-site-seed-stop-list-ingest: `ingest` joins `[3]`'s English stop-list)
 

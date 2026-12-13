@@ -123,6 +123,19 @@
 // and C21 (the two stop-list mutants' anchors, C18's eight PLANTs and C21's four NEGATIVE CONTROLs) FAIL
 // against that verify.mjs too.
 //
+// EXTENDED 2026-12-13 (brief aw-backlog-site-seed-nl-json-arm, site seed #32's Q5) by C23: a JSON file
+// named *.<lang>.json runs that language's arm, not the site's. Two GREEN CONTROLs (aismith-site's own
+// Dutch in an en site's *.nl.json reads no candidate, with the notes naming the file and its arm; a file
+// named with no language prints no such note), three PLANTs (the Dutch list and the hype list still fire
+// in the *.nl.json while the English morphology reads nothing there; an English superlative in an nl
+// site's *.en.json fires the en arm; a *.nl-BE.json read as nl by its primary subtag), a SCOPE GUARD (the
+// same Dutch in a JSON file named with no language still fires the en arm), a REGRESSION GUARD (an
+// em-dash in a *.nl.json still FAILS), and a NEGATIVE CONTROL, verify.mjs with the file-name lookup
+// returning no language. Run against the verify.mjs of main before that run, 8 of C23's 15 assertions
+// FAIL; the 7 that hold are the plain-name GREEN CONTROL, the Dutch-list and hype-list PLANTs (main ran
+// both on an en site's *.nl.json beside the English morphology), the SCOPE GUARD, the REGRESSION GUARD
+// and the two NEGATIVE CONTROL reads, main having no lookup to remove.
+//
 // PORTED FROM the closed Factory PR #1017 (branch chat/2026-09-18-site-verify) and ADAPTED, not
 // copied: that harness was written against the Factory working copy of verify.mjs, which is a
 // generation behind this one. Where the seed's copy makes a different finding in the same branch,
@@ -1653,6 +1666,71 @@ const INGEST_FILE = "src/content/hub/texts.en.json";
   expect('[3] NEGATIVE CONTROL: with the stop-list emptied, "ingest" in the JSON fires the en arm under that file',
     cands(mjs, INGEST_FILE, "en") === "ingest", candLine(mjs));
 }
+// ---- C23. brief aw-backlog-site-seed-nl-json-arm (site seed #32's Q5): *.<lang>.json under its own arm ----
+// A JSON file named *.<lang>.json runs what a site of that language runs, not the site's arm. The GREEN
+// CONTROL is the Dutch aismith-site carries in its two *.nl.json (src/content/hub/reveal-block-texts.nl.json
+// :14, :256 and :174's `test`, each sentence cut to its clause, at 74d8984b), which the English morphology read as candidates on an en
+// site; a PLANT is a candidate the file's own arm reads and the site's did not. The NEGATIVE CONTROL is
+// verify.mjs with the file-name lookup returning no language, which is main before this run.
+const JSON_LANG_DECL = 'const voiceJsonLang = (f) => { const m = basename(f).match(/.\\.([a-z]{2,3})(?:-[a-z0-9]{1,8})*\\.json$/i); const l = m && m[1].toLowerCase(); return l && Object.hasOwn(VOICE_ARMS, l) ? l : null; };';
+const NL_JSON = "src/content/hub/texts.nl.json", EN_JSON = "src/content/hub/texts.en.json";
+const NL_DUTCH = json({
+  a: "Generatie leest context via de databaseclient van de aanvrager.",
+  b: "Het eindpunt, de identiteit, rechten en ondersteunde opzoekingen moeten apart worden afgesproken en getest.",
+  c: "IT documenteert die feiten en test het herstel voor het op een hersteltoezegging vertrouwt.",
+});
+{
+  // GREEN CONTROL: aismith-site's Dutch in an en site's *.nl.json reads no candidate, and the notes say why
+  const out = run(jsonFx("nl-arm-control", NL_DUTCH, { file: NL_JSON }));
+  expect("[3] GREEN CONTROL: leest, getest and the Dutch test in an en site's *.nl.json read no candidate",
+    passes(out, "no superlative candidates"), candLine(out));
+  expect("and the arm note counts no English match from that file", lineOf(out, "voice arm=").includes("matches: en 0, nl 0, hype 0"), lineOf(out, "voice arm="));
+  expect("and a note names the file and the arm its name chose",
+    notes(out, "voice arm by file name: 1 JSON file(s) named *.<lang>.json read under that language's arm: src/content/hub/texts.nl.json (nl)"),
+    lineOf(out, "voice arm by file name"));
+  // GREEN CONTROL: a file whose name declares no language names no file-name arm
+  const plain = run(jsonFx("nl-arm-plain-control", json({ title: "A plain line." }), { file: "src/content/hub/texts.json" }));
+  expect("[3] GREEN CONTROL: a JSON file named with no language prints no file-name arm note", !plain.includes("voice arm by file name"), lineOf(plain, "voice arm by file name"));
+}
+{
+  // PLANT: the *.nl.json still runs the Dutch list and the hype list, and the English morphology not at all
+  const out = run(jsonFx("nl-arm-plant", json({ body: "De allerliefste ploeg leest een unieke avond." }), { file: NL_JSON }));
+  expect("[3] PLANT: in an en site's *.nl.json the Dutch list fires", cands(out, NL_JSON, "nl") === "allerliefste", candLine(out));
+  expect("[3] PLANT: in an en site's *.nl.json the hype list fires", cands(out, NL_JSON, "hype") === "unieke", candLine(out));
+  expect("and the English morphology reads nothing in it, so leest is silent", cands(out, NL_JSON, "en") === null, candLine(out));
+  // PLANT: on an nl site, an English superlative in a *.en.json fires the en arm, which the nl site never ran
+  const en = run(jsonFx("en-arm-plant", JSON_SUP, { file: EN_JSON, lang: "nl" }));
+  expect("[3] PLANT: on an nl site an English superlative in a *.en.json fires the en arm under that file",
+    cands(en, EN_JSON, "en") === "newest", candLine(en));
+  expect("and the arm note adds the en count after the site's own lists",
+    notes(en, 'voice arm=nl from <html lang="nl">') && lineOf(en, "voice arm=").includes("matches: nl 0, hype 0, en 1"), lineOf(en, "voice arm="));
+  // PLANT: the name's language is read by its primary subtag, as the site's lang is (nl-BE as nl)
+  const be = run(jsonFx("nl-be-arm-plant", NL_DUTCH, { file: "src/content/hub/texts.nl-BE.json" }));
+  expect("[3] PLANT: a *.nl-BE.json is read under the nl arm by its primary subtag, its Dutch silent under en",
+    passes(be, "no superlative candidates") && lineOf(be, "voice arm by file name").includes("src/content/hub/texts.nl-BE.json (nl)"), lineOf(be, "voice arm by file name"));
+}
+{
+  // SCOPE GUARD: a JSON file whose name declares no language still runs the site's arm, so its leest fires en
+  const out = run(jsonFx("nl-arm-guard", NL_DUTCH, { file: "src/content/hub/texts.json" }));
+  expect("[3] SCOPE GUARD: the same Dutch in a JSON file named with no language still fires the en arm",
+    cands(out, "src/content/hub/texts.json", "en") === "leest, getest", candLine(out));
+  // REGRESSION GUARD: the em-dash half reads no arm, so an em-dash in a *.nl.json still FAILS naming the file
+  const em = run(jsonFx("nl-arm-emdash", JSON_EM, { file: NL_JSON }));
+  expect("[3] REGRESSION GUARD: an em-dash in a *.nl.json FAILS, naming the file",
+    fails(em, "em-dash(es) in rendered copy") && lineOf(em, "em-dash(es)").includes(`${NL_JSON}; forms: U+2014`), lineOf(em, "in rendered copy"));
+}
+{
+  // NEGATIVE CONTROL: with the file-name lookup returning no language, which is main before this run,
+  // the GREEN CONTROL's Dutch fires the English morphology and the *.en.json PLANT on an nl site reads PASS
+  const m = mutant("no-json-lang", JSON_LANG_DECL, "const voiceJsonLang = () => null;");
+  expect("the no-file-name-arm mutant finds its anchor once", m.anchored);
+  const mout = run(jsonFx("nl-arm-control-mutant", NL_DUTCH, { file: NL_JSON }), { verify: m.path });
+  expect("[3] NEGATIVE CONTROL: with no file-name arm, leest and getest in the *.nl.json fire the en arm, as aismith-site reads on main",
+    cands(mout, NL_JSON, "en") === "leest, getest", candLine(mout));
+  const men = run(jsonFx("en-arm-plant-mutant", JSON_SUP, { file: EN_JSON, lang: "nl" }), { verify: m.path });
+  expect("[3] NEGATIVE CONTROL: with no file-name arm, the *.en.json superlative on an nl site reads PASS",
+    passes(men, "no superlative candidates"), candLine(men));
+}
 if (voiceNotRun.length) console.log(`  NOT RUN (typescript is not installed here; npm ci installs it): ${voiceNotRun.join(" | ")}`);
 
 rmSync(ROOT, { recursive: true, force: true });
@@ -1676,6 +1754,7 @@ console.log("And brief siteseed-voice-json (C20 [3] reads the string values of s
 console.log("And brief site-seed-voice-and-readme (C21 [3] reads JSON at any depth under src/content N107, the Dutch hype words'");
 console.log("-e forms N076, four English -est copy words on the stop-list N077, the nl list on an en site N078).");
 console.log("And brief aw-backlog-site-seed-stop-list-ingest (C22 ingest on the English stop-list, site seed #32's Q4).");
+console.log("And brief aw-backlog-site-seed-nl-json-arm (C23 a JSON file named *.<lang>.json read under that language's arm, site seed #32's Q5).");
 console.log("The sections that predate them are NOT covered.");
 if (fail) { console.log("SELF-TEST FAIL"); process.exitCode = 1; }
 else console.log("SELF-TEST PASS");
