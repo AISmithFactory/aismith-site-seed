@@ -26,27 +26,25 @@ pages from spine components → pick optional modules. **No spine file is edited
 
 ## Before you start: scaffold + Step 0 (read first)
 This seed is an **overlay, not a whole project.** It ships source files only (no
-`package.json`, `app.config`, router entry, `routeTree.gen.ts`, or HTML shell). The build
-agent (Lovable) scaffolds a fresh **TanStack Start + SSR** project, then drops these files
-in over it.
-- **Pin the version** Lovable scaffolds (check `package.json`). This seed was authored
-  against the **TanStack Start / Router v1** API surface: `createRootRoute`,
-  `createFileRoute`, `head()`, `HeadContent`, `Scripts`. If the scaffold differs, adapt
-  the four route/`__root` touchpoints; the durable value (tokens + spine.css + components
-  + composition) is framework-agnostic React.
-- **Step 0 — backend posture (S5.4), before the first build prompt.** Lovable
-  auto-provisions its own backend (Lovable Cloud) on a new project. This site is
-  **`no-db`**: **decline it.** A provisioned backend behind a no-db site is a data surface
-  the charter forbids and the audit fails. (This is the inverse of the hub lesson, where
-  you *connect* Supabase first.) Only an anon-view read-pipe site connects anything, and
-  then only the hub's existing project, read-only.
+`package.json`, `app.config`, router entry, `routeTree.gen.ts`, or HTML shell). The build is
+**agent-direct**: Claude Code clones the runnable substrate (`AISmithFactory/aismith-site-seed`,
+a fresh **TanStack Start + SSR** scaffold), then writes these files into the repo over it.
+- **Pin the scaffold version** (check `package.json`). This seed was authored against the
+  **TanStack Start / Router v1** API surface: `createRootRoute`, `createFileRoute`, `head()`,
+  `HeadContent`, `Scripts`. If the substrate differs, adapt the four route/`__root` touchpoints;
+  the durable value (tokens + spine.css + components + composition) is framework-agnostic React.
+- **Step 0 — backend posture (S5.4), before the first build prompt.** This site is
+  **`no-db`**: **provision no managed backend** (never Lovable Cloud or any other auto-provisioned
+  data surface). A provisioned backend behind a no-db site is a data surface the charter forbids
+  and the audit fails. (This is the inverse of the hub lesson, where you *connect* Supabase first.)
+  Only an anon-view read-pipe site connects anything, and then only the hub's existing project,
+  read-only.
 - `__root.tsx` owns the document shell here: it hard-sets `<html lang="en-GB">` and renders
-  `HeadContent` + `Scripts`. Do not let the scaffold supply a second shell.
-- **Attach every markup file via paperclip; never paste it inline.** Lovable strips
-  angle-brackets from pasted text, so all `.tsx` files (and `site.config.tsx` with its
-  inline SVG, and `__root.tsx`) are attached by path. Only the tiny no-JSX route files are
-  safe to paste. See `SCAFFOLD.md` for the pinned build target and `functions/DEPLOY.md`
-  for the Supabase Edge Function shape and (manual) deploy.
+  `HeadContent` + `Scripts`. Do not let the substrate supply a second shell.
+- **The agent writes every file into the repo** — `.tsx` files are authored directly, not pasted,
+  so the old paste-loop hazards (angle-bracket stripping, a per-prompt file ceiling) do not apply.
+  See `SCAFFOLD.md` for the pinned build target and `functions/DEPLOY.md` for the Supabase Edge
+  Function shape and its repo-via-pipe deploy.
 
 ## File classification -- SEED-SPINE / SEED-INSTANCE / UNRULED
 
@@ -341,6 +339,18 @@ the full 40-character sha of a merge commit on `main`, in its `SEED_REF` and its
 ` ```seed ` block. The seed has no version number, no tag and no `.seed-version`, and nothing is
 stamped at merge (ruled 2026-11-17, Factory backlog N106, option (a)). The six entries merged before
 that ruling also name their merge commit; `git log --oneline --grep '(#<n>)' main` gives any entry's.
+
+### #33 (2026-12-13, brief aw-backlog-site-seed-readme-lovable: the README's *Before you start* re-taken from its block)
+
+No spine file, no embed, no checker and no site-contract file moves, so no site needs to move its pin
+for this release.
+
+- **Factory backlog row *The site seed README's Before you start still names Lovable as the build
+  agent* (site seed #32's Q6).** *Before you start: scaffold + Step 0 (read first)* is now the
+  Factory's README block in `as-site-seed-instance.md` (v0.11.6, lines 1156 to 1176) word for word,
+  21 lines where it held 23. The build is agent-direct, and the section names Lovable once, as
+  Lovable Cloud, the backend never to provision, as the block does; the paperclip and paste lines
+  leave with the build agent they described.
 
 ### #32 (2026-11-17, brief site-seed-voice-and-readme: the `[3]` voice lists, the JSON read at any depth, `SCAFFOLD.md` and `functions/DEPLOY.md` whole)
 
