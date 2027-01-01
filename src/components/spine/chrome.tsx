@@ -37,8 +37,10 @@ function useScrolled() {
 }
 
 export function SiteHeader(
-  { logo, nav, cta, memberLink, currentPath = "/" }:
-  { logo: React.ReactNode; nav: NavItem[]; cta?: React.ReactNode; memberLink?: { label: string; href: string }; currentPath?: string }
+  { logo, nav, cta, memberLink, currentPath = "/", homeHref = "/" }:
+  { logo: React.ReactNode; nav: NavItem[]; cta?: React.ReactNode; memberLink?: { label: string; href: string }; currentPath?: string;
+    /** Where the logo leads: the home page of the language the page is in, on a site with two. */
+    homeHref?: string }
 ) {
   const scrolled = useScrolled();
   const [open, setOpen] = React.useState(false);
@@ -49,7 +51,7 @@ export function SiteHeader(
   return (
     <header className={`header${scrolled ? " scrolled" : ""}${open ? " nav-open" : ""}`}>
       <div className="header-in">
-        <a className="logo" href="/">{logo}</a>
+        <a className="logo" href={homeHref}>{logo}</a>
         <nav className="nav">
           {nav.map((item) =>
             item.children ? (
