@@ -374,6 +374,14 @@ the full 40-character sha of a merge commit on `main`, in its `SEED_REF` and its
 stamped at merge (ruled 2026-11-17, Factory backlog N106, option (a)). The six entries merged before
 that ruling also name their merge commit; `git log --oneline --grep '(#<n>)' main` gives any entry's.
 
+### #36 (2027-01-01: the header's logo can lead to the home page of the page's own language)
+
+One spine file moves, `src/components/spine/chrome.tsx`. `SiteHeader` takes an optional `homeHref`,
+the address its logo leads to, and it is `/` where a site passes none, so a site with one language
+renders what it rendered. Asked for by `aismith-site`, which gets its Dutch under `/nl/` with English
+at the root. The Factory's embed of this file in `as-site-seed-spine.md` and the `SiteHeader` row of
+`as-site-spine-standard.md` do not have the prop yet: that fold is the Factory's.
+
 ### #35 (2026-12-13, brief aw-backlog-site-seed-nl-json-arm: a JSON file named `*.<lang>.json` is read under that language's arm)
 
 No spine file, no embed and no site-contract file moves; each site takes the checker at its next pin
